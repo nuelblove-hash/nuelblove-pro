@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NuelBLove Studio</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+color:black;
+animation:gradientBG 18s ease infinite;
+background:linear-gradient(-45deg,#ff9a9e,#fad0c4,#a1c4fd,#c2e9fb);
+background-size:400% 400%;
+}
+
+@keyframes gradientBG{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{
+background:rgba(255,255,255,0.9);
+margin:15px;
+padding:20px;
+border-radius:15px;
+max-width:700px;
+margin-left:auto;
+margin-right:auto;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+text-align:center;
+cursor:pointer;
+}
+
+.logo span{color:#ff4d6d;}
+
+textarea,select{
+width:100%;
+margin-top:10px;
+padding:10px;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:8px;
+border:none;
+border-radius:10px;
+background:black;
+color:white;
+font-size:15px;
+cursor:pointer;
+transition:0.2s;
+}
+
+button:hover{transform:scale(1.03);}
+
+.prompt-box{
+background:#ffffff;
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+}
+
+.small-btn{
+width:auto;
+padding:6px 10px;
+font-size:12px;
+margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="logo" onclick="window.open('https://www.youtube.com/@NuelBLove','_blank')">
+Nuel<span>BLove</span> Studio
+</div>
+
+<textarea id="idea" placeholder="Enter your idea"></textarea>
+
+<select id="storyGenre">
+<option>Fantasy</option>
+<option>Romance</option>
+<option>Horror</option>
+<option>Thriller</option>
+<option>Science Fiction</option>
+<option>Drama</option>
+<option>BL</option>
+<option>Any</option>
+</select>
+
+<select id="musicGenre">
+<option>Pop</option>
+<option>R&B</option>
+<option>Hip Hop</option>
+<option>Dancehall</option>
+<option>Afrobeats</option>
+<option>EDM</option>
+<option>Alternative</option>
+<option>Any</option>
+</select>
+
+<button onclick="generateAll()">Generate All Prompts</button>
+
+<div id="prompts"></div>
+
+<button onclick="downloadTXT()">Download TXT</button>
+<button onclick="downloadPDF()">Download PDF</button>
+
+</div>
+
+<script>
+let prompts = {
+story1:"",
+story2:"",
+music1:"",
+music2:""
+};
+
+function randomStory(idea,genre){
+const options=[
+`Write a ${genre} story about "${idea}" with a shocking twist.`,
+`Create a ${genre} narrative centered on "${idea}" focusing on emotional conflict.`,
+`Build a ${genre} world where "${idea}" changes everything.`,
+`Tell a character-driven ${genre} story inspired by "${idea}".`
+];
+return options[Math.floor(Math.random()*options.length)];
+}
+
+function randomMusic(idea,genre){
+const options=[
+`Write a ${genre} song about "${idea}" with a powerful chorus.`,
+`Create a ${genre} track concept based on "${idea}" and its emotional journey.`,
+`Design a ${genre} song structure inspired by "${idea}".`,
+`Write lyrics for a ${genre} song capturing the mood of "${idea}".`
+];
+return options[Math.floor(Math.random()*options.length)];
+}
+
+function generateAll(){
+const idea=document.getElementById("idea").value;
+const sg=document.getElementById("storyGenre").value;
+const mg=document.getElementById("musicGenre").value;
+
+prompts.story1=randomStory(idea,sg);
+prompts.story2=randomStory(idea,sg);
+prompts.music1=randomMusic(idea,mg);
+prompts.music2=randomMusic(idea,mg);
+
+displayPrompts();
+}
+
+function regenerate(type){
+const idea=document.getElementById("idea").value;
+const sg=document.getElementById("storyGenre").value;
+const mg=document.getElementById("musicGenre").value;
+
+if(type.includes("story"))
+prompts[type]=randomStory(idea,sg);
+else
+prompts[type]=randomMusic(idea,mg);
+
+displayPrompts();
+}
+
+function displayPrompts(){
+document.getElementById("prompts").innerHTML=`
+<div class="prompt-box">
+${prompts.story1}
+<br><button class="small-btn" onclick="regenerate('story1')">Regenerate</button>
+</div>
+
+<div class="prompt-box">
+${prompts.story2}
+<br><button class="small-btn" onclick="regenerate('story2')">Regenerate</button>
+</div>
+
+<div class="prompt-box">
+${prompts.music1}
+<br><button class="small-btn" onclick="regenerate('music1')">Regenerate</button>
+</div>
+
+<div class="prompt-box">
+${prompts.music2}
+<br><button class="small-btn" onclick="regenerate('music2')">Regenerate</button>
+</div>
+`;
+}
+
+function getAllText(){
+return `
+Story 1: ${prompts.story1}
+
+Story 2: ${prompts.story2}
+
+Music 1: ${prompts.music1}
+
+Music 2: ${prompts.music2}
+`;
+}
+
+function downloadTXT(){
+const blob=new Blob([getAllText()],{type:"text/plain"});
+const link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="NuelBLove_Prompts.txt";
+link.click();
+}
+
+function downloadPDF(){
+const {jsPDF}=window.jspdf;
+const doc=new jsPDF();
+doc.text(doc.splitTextToSize(getAllText(),180),10,10);
+doc.save("NuelBLove_Prompts.pdf");
+}
+
+// Service worker registration
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
